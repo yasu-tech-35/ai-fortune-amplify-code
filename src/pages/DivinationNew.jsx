@@ -77,12 +77,29 @@ export default function DivinationNew() {
     }
   }, [parentId])
 
+  // 【修正】ChatGPT API 対応画像形式（JPEG / PNG / WEBP / GIF）のみを許可するハンドラ
   const handleFileChange = (e) => {
     const selectedFiles = Array.from(e.target.files || [])
     if (selectedFiles.length === 0) return
 
-    const addedPreviews = selectedFiles.map((file) => URL.createObjectURL(file))
-    setFiles((prev) => [...prev, ...selectedFiles])
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    const validFiles = selectedFiles.filter((file) =>
+      allowedTypes.includes(file.type)
+    )
+
+    if (validFiles.length !== selectedFiles.length) {
+      alert(
+        'JPEG (.jpg)、PNG (.png)、WEBP、GIF 形式の画像のみ選択できます。（iPhoneのHEIC形式などは非対応です）'
+      )
+    }
+
+    if (validFiles.length === 0) {
+      e.target.value = ''
+      return
+    }
+
+    const addedPreviews = validFiles.map((file) => URL.createObjectURL(file))
+    setFiles((prev) => [...prev, ...validFiles])
     setPreviews((prev) => [...prev, ...addedPreviews])
 
     e.target.value = ''
@@ -260,15 +277,16 @@ export default function DivinationNew() {
           <label className="form-label fw-bold small">
             鑑定用画像（手相・顔・スクショ等）
           </label>
+          {/* 【修正】accept 属性を対応フォーマット（JPEG / PNG / WEBP / GIF）に限定 */}
           <input
             type="file"
             className="form-control mb-2"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             multiple
             onChange={handleFileChange}
           />
           <div className="form-text small text-muted mb-2">
-            ※スマホのカメラでその場で撮影、またはフォトライブラリから複数枚選択できます。
+            ※JPEG (.jpg) / PNG (.png) 形式の画像を複数枚選択できます。
           </div>
 
           {previews.length > 0 && (

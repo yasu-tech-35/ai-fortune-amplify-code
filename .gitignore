@@ -12,6 +12,7 @@ node_modules
 dist
 dist-ssr
 *.local
+amplify_outputs.json
 
 # Editor directories and files
 .vscode/*
